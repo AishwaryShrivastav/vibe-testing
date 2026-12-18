@@ -8,6 +8,12 @@ All notable changes to **vibe-test** are documented here.
 
 ---
 
+## [0.7.1] — 2026-12-18
+
+### Fixed
+
+- Added the required `--mcp` argument to registry installs. A client that uses the manifest now starts the stdio server. The registry also links to the setup guide and icon. The CLI and the browser checks are unchanged.
+
 ## [0.7.0] — 2026-12-18
 
 ### Added

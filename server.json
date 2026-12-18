@@ -7,18 +7,39 @@
     "url": "https://github.com/AishwaryShrivastav/vibe-testing",
     "source": "github"
   },
-  "version": "0.7.0",
+  "version": "0.7.1",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "vibe-testing",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "transport": {
         "type": "stdio"
       },
-      "runtime": "node",
-      "runtimeArgs": [
-        "--experimental-vm-modules"
+      "runtimeHint": "npx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "-y",
+          "isRequired": true
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--mcp",
+          "isRequired": true
+        }
+      ]
+    }
+  ],
+  "websiteUrl": "https://testing.tfgstudio.com/",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/AishwaryShrivastav/vibe-testing/main/assets/vibe-testing-icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
       ]
     }
   ]

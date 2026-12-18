@@ -123,7 +123,7 @@ Point `--url` at a deployed preview the same way; the base URL can be any http(s
 ## Short feedback and complete checks
 
 ```sh
-npx -y vibe-testing@0.7.0 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open --out evidence/run-1 --junit evidence/run-1/junit.xml
+npx -y vibe-testing@0.7.1 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open --out evidence/run-1 --junit evidence/run-1/junit.xml
 ```
 
 | CLI option | MCP input for `run_test_cases` | Effect |

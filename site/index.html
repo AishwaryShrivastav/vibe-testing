@@ -23,7 +23,7 @@
     "operatingSystem": "macOS, Windows, Linux",
     "url": "https://vibetesting.tfgstudio.com/",
     "downloadUrl": "https://www.npmjs.com/package/vibe-testing",
-    "softwareVersion": "0.7.0",
+    "softwareVersion": "0.7.1",
     "license": "https://opensource.org/licenses/MIT"
   }
   </script>
@@ -58,7 +58,7 @@
     <section class="hero">
       <div class="wrap split">
         <div>
-          <a class="version" href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/CHANGELOG.md"><span>v0.7.0</span> Compact reports and strict CI <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="version" href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/CHANGELOG.md"><span>v0.7.1</span> Compact reports and strict CI <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <h1>Test what your<br>agent <em>changed.</em></h1>
           <p>Vibe Testing reads your routes and forms, runs Playwright in a real browser, and shows you what broke since the last run.</p>
           <div class="actions">
@@ -244,7 +244,7 @@ claude plugin install vibe-testing@vibe-testing</code><button data-copy-command 
       <div>
         <details>
           <summary>How do I keep CI results short and strict?</summary>
-          <p>In v0.7.0, add <code>--compact --strict</code> to <code>cases</code> or pass <code>{"compact":true,"strict":true}</code> with the files to <b>run_test_cases</b>.</p>
+          <p>In v0.7.1, add <code>--compact --strict</code> to <code>cases</code> or pass <code>{"compact":true,"strict":true}</code> with the files to <b>run_test_cases</b>.</p>
           <p>The summary keeps counts, failures, passes on retry, warnings, skipped cases, cases missing steps and artifact paths. Strict mode also fails on empty selections, file warnings, skips and missing steps. Add <code>--require-outcome</code> or <code>require_outcome</code> to fail variants that only pass smoke checks.</p>
           <div class="command" data-command-block><code>npx vibe-testing@latest cases first-test.md --compact --strict --no-open</code><button data-copy-command>Copy</button></div>
           <p>Full HTML and JSON stay on disk. Add <code>--junit junit.xml</code> for CI or <code>--ledger evidence.jsonl --ledger-task checkout</code> to append evidence per case.</p>

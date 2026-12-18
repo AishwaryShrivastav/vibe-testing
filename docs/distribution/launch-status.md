@@ -13,6 +13,10 @@ Use the links below to check the latest release. A source version can precede it
 
 ## December 18, 2026
 
+[0.7.1](https://github.com/AishwaryShrivastav/vibe-testing/releases/tag/v0.7.1) corrects the stdio launch arguments in the registry. The [npm metadata](https://registry.npmjs.org/vibe-testing/0.7.1) and [versioned manifest](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AishwaryShrivastav%2Fvibe-testing/versions/0.7.1) identify the release. On an older installation, verify that the editor runs `npx -y vibe-testing@latest --mcp`.
+
+### Case reporting release
+
 [Version 0.7.0](https://github.com/AishwaryShrivastav/vibe-testing/releases/tag/v0.7.0) ships 15 tools. The [tag workflow](https://github.com/AishwaryShrivastav/vibe-testing/actions/runs/50328208546) records the npm and MCP Registry steps. Verify [npm 0.7.0](https://registry.npmjs.org/vibe-testing/0.7.0) and [MCP Registry 0.7.0](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AishwaryShrivastav%2Fvibe-testing/versions/0.7.0) directly. The GitHub release includes the MCPB and its SHA-256 checksum.
 
 Both Node 20 and 22 passed 752 checks with one platform-specific skip. The container and desktop handshake passed. The [public example](https://testing.tfgstudio.com/first-test.md) passed on desktop and phone with full and reduced motion against the live TFG site. GitHub Pages hosts the repository site. The public domain redirects to TFG.
