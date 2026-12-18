@@ -60,7 +60,7 @@ npx vibe-testing@latest converge http://localhost:3000
 11. `run_full_test` — All-in-one: scan → execute → explore → report. Lists failed scenarios with reasons and problems found while exploring. `mode`: deep (default), fast, auto (changed pages thorough, rest light) or changed (only changed pages). Includes `snapshot_diff` vs the previous run.
 12. `run_converge` — Iterative testing: keeps running follow-up rounds until coverage thresholds met. Includes `snapshot_diff` vs the previous run.
 13. `cleanup` — Close browsers and reset session
-14. `run_test_cases` — Run test cases written in markdown or JSON (`### TC-<id>` headings with ```vibe step blocks) across viewports and reduced motion; cases with only a prose hint come back as needs_steps. CLI: `vibe-testing cases <files>`.
+14. `run_test_cases` — Run test cases written in markdown or JSON (`### TC-<id>` headings with ```vibe step blocks) across viewports and reduced motion; cases with only a prose hint come back as needs_steps. For concise evidence use compact=true, strict=true and require_outcome=true. Check isError and attention, then read the affected entries in results_path. CLI: `vibe-testing cases <files> --compact --strict --require-outcome`.
 
 ## Supported Frameworks
 

@@ -56,13 +56,29 @@ export async function changedFilesSince(cwd: string, since: string | undefined):
   } catch {
     return { ok: false, files: [], root, since, note: `unknown ref "${since}"` }
   }
-  const diff = await vcs(root, ['diff', '--name-only', since, '--']).catch(() => '')
-  const untracked = await vcs(root, ['ls-files', '--others', '--exclude-standard']).catch(() => '')
-  const files = [...new Set([...diff.split('\n'), ...untracked.split('\n')].map(line => line.trim()).filter(Boolean))]
+  // Match the spelling used by the route scanner, even for a checkout
+  // opened through a symlink (including /var on macOS).
+  const project = path.resolve(cwd)
+  const physical = await fs.realpath(project)
+  let diff: string, untracked: string
+  try {
+    diff = await vcs(root, ['diff', '--name-only', '-z', since, '--'])
+    untracked = await vcs(root, ['ls-files', '--others', '--exclude-standard', '-z'])
+  } catch {
+    return { ok: false, files: [], root, since, note: 'could not read changed files' }
+  }
+  const files = [...new Set([...diff.split('\0'), ...untracked.split('\0')].filter(Boolean))]
     // vibe-test's own state (.vibe/ and copies of it) is not a code change.
     .filter(file => !/(^|\/)\.vibe[^/]*\//.test(file) && !/(^|\/)node_modules\//.test(file))
-    .map(file => path.join(root, file))
-  return { ok: true, files, root, since }
+    .map(file => {
+      const absolute = path.join(root, file)
+      const relative = path.relative(physical, absolute)
+      return relative.startsWith('..' + path.sep) ? absolute : path.join(project, relative)
+    })
+  const up = path.relative(physical, root)
+  const alias = path.resolve(project, up)
+  const aliasRoot = await fs.realpath(alias).catch(() => undefined)
+  return { ok: true, files, root: aliasRoot === root ? alias : root, since }
 }
 
 // ─── Import graph ────────────────────────────────────────────────────────────

@@ -8,6 +8,20 @@ All notable changes to **vibe-test** are documented here.
 
 ---
 
+## [0.7.0] — 2026-12-18
+
+### Added
+
+- Use `cases --compact` or MCP `run_test_cases` with `compact: true` to send exception details and counts to an agent. Complete results and screenshots stay on disk.
+- Use `--require-outcome` or `require_outcome: true` to fail smoke-only checks. A check before the last interaction no longer proves its outcome.
+- MCP now supports `strict: true`. CLI `--strict` also rejects skips, empty selections, unmatched IDs, file warnings and missing requested browser settings. Review suites with intentionally manual cases before enabling this gate.
+
+### Fixed
+
+- Detect malformed or incomplete case blocks, invalid browser settings and mixed pass/skip results. Keep retries and colliding screenshot names separate.
+- Keep progress logs out of MCP protocol output. Preserve file warnings in HTML and JSON.
+- Match changed pages through symlinked project paths and handle Unicode file names in Git.
+
 ## [0.6.0] — 2026-11-27
 
 ### Added

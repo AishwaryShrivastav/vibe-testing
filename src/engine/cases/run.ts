@@ -48,6 +48,10 @@ export interface CaseRunOptions {
   priorities?: string[]
   /** Run cases tagged live or manual too. */
   includeTags?: string[]
+  /** Fail a passing variant unless it verified an outcome. */
+  requireOutcome?: boolean
+  /** Require explicit run settings even if a file or case overrides the defaults. */
+  strict?: boolean
   /** Where screenshots go. */
   outDir: string
   projectRoot: string
@@ -60,7 +64,14 @@ export interface CaseRunResult {
   summary: Record<CaseStatus, number> & { total: number }
 }
 
-const motionName = (m: 'full' | 'reduce') => m
+function variantError(viewports: unknown, motions: unknown): string | undefined {
+  if (!Array.isArray(viewports) || !viewports.length || viewports.some(v =>
+    !Array.isArray(v) || v.length !== 2 || v.some(n => !Number.isSafeInteger(n) || n <= 0)
+  )) return 'viewports must contain at least one size with positive integer width and height'
+  if (!Array.isArray(motions) || !motions.length || motions.some(m => m !== 'full' && m !== 'reduce')) {
+    return 'motion must be a non-empty list of full or reduce'
+  }
+}
 
 function selected(tc: TestCase, opts: CaseRunOptions): boolean {
   if (opts.only?.length && !opts.only.some(id => id.endsWith('*') ? tc.id.startsWith(id.slice(0, -1)) : tc.id === id)) return false
@@ -87,6 +98,7 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
   const screenshotsDir = path.join(opts.outDir, 'screenshots')
   await ensureDir(screenshotsDir)
   const results: CaseResult[] = []
+  const screenshotCounts = new Map<string, number>()
   let browser: Browser | undefined
   const sessions = new Map<string, Awaited<ReturnType<BrowserContext['storageState']>> | null>()
 
@@ -127,7 +139,6 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
 
   try {
     for (const file of files) {
-      for (const err of file.errors) logger.warn(err)
       const chosen = file.cases.filter(tc => selected(tc, opts))
       if (chosen.length === 0) continue
       logger.section(`${path.basename(file.file)}: ${chosen.length} case(s)`)
@@ -161,8 +172,19 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
           results.push({ ...base, status: 'error', reason: 'no base URL: pass one, set url in vibe.config.json, or add @base to the file' })
           continue
         }
-        const viewports = tc.options.viewports ?? file.defaults.viewports ?? opts.viewports ?? [[1280, 800]]
-        const motions = tc.options.motion ?? file.defaults.motion ?? opts.motion ?? ['full']
+        // Only omitted run defaults get a fallback. MCP inputs can include explicit nulls.
+        const { viewports: defaultViewports = [[1280, 800]], motion: defaultMotion = ['full'] } = opts
+        const viewports = tc.options.viewports ?? file.defaults.viewports ?? defaultViewports
+        const motions = tc.options.motion ?? file.defaults.motion ?? defaultMotion
+        const invalid = variantError(viewports, motions) ?? (opts.strict && (
+          opts.viewports?.some(([w, h]) => !viewports.some(([vw, vh]) => vw === w && vh === h)) ||
+          opts.motion?.some(m => !motions.includes(m))
+        ) ? 'Case settings omit a requested viewport or motion setting' : undefined)
+        if (invalid) {
+          results.push({ ...base, base_url: baseUrl, status: 'error', reason: invalid })
+          logger.warn(`${tc.id}: ${invalid}`)
+          continue
+        }
         const auth = tc.options.auth ?? file.defaults.auth
         const caseTimeout = tc.options.timeout ?? file.defaults.timeout
 
@@ -190,7 +212,7 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
         const variants: VariantResult[] = []
         for (const viewport of viewports) {
           for (const motion of motions) {
-            const name = `${viewport[0]}x${viewport[1]} ${motionName(motion)}`
+            const name = `${viewport[0]}x${viewport[1]} ${motion}`
             const multi = viewports.length * motions.length > 1
             const scenario: TestScenario = {
               id: `${tc.id}${multi ? `@${viewport[0]}x${viewport[1]}${motion === 'reduce' ? '-reduce' : ''}` : ''}`.replace(/[^\w@.-]/g, '_'),
@@ -212,7 +234,17 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
             })
             ctx.setDefaultTimeout(config.browser?.timeout ?? 30000)
             try {
-              const result = await runScenarioWithRetry(scenario, ctx, { ...config, url: baseUrl }, screenshotsDir, opts.projectRoot)
+              // A scenario and its step screenshots share a stem. Isolate collisions
+              // after sanitizing IDs, including on case-insensitive filesystems.
+              const stem = scenario.id.toLowerCase().replace(/(?:_step\d+(?:_error)?)+$/, '')
+              const occurrence = (screenshotCounts.get(stem) ?? 0) + 1
+              screenshotCounts.set(stem, occurrence)
+              const dir = occurrence === 1 ? screenshotsDir : path.join(screenshotsDir, `repeat-${occurrence}`)
+              if (occurrence > 1) await ensureDir(dir)
+              const raw = await runScenarioWithRetry(scenario, ctx, { ...config, url: baseUrl }, dir, opts.projectRoot)
+              const result: TestResult = opts.requireOutcome && raw.status === 'pass' && raw.verification_status !== 'outcome_verified'
+                ? { ...raw, status: 'fail', failure_reason: 'No verified outcome. Add an assertion.' }
+                : raw
               variants.push({ name, viewport, motion, status: result.status, result, reason: result.status === 'pass' ? undefined : result.failure_reason ?? result.ai_verdict })
               const label = multi ? name : result.status
               const line = result.status === 'pass' ? `${label}${result.retry?.passed_on_retry ? ' (passed on retry)' : ''}` : `${label}: ${(result.failure_reason ?? result.ai_verdict ?? '').split('\n')[0].slice(0, 220)}`
@@ -228,8 +260,8 @@ export async function runCases(files: CaseFile[], config: VibeConfig, opts: Case
         }
         const status: CaseStatus = variants.some(v => v.status === 'fail') ? 'fail'
           : variants.some(v => v.status === 'error') ? 'error'
-          : variants.every(v => v.status === 'skip') ? 'skip' : 'pass'
-        const firstBad = variants.find(v => v.status !== 'pass')
+          : variants.some(v => v.status === 'skip') ? 'skip' : 'pass'
+        const firstBad = variants.find(v => v.status === status)
         results.push({ ...base, base_url: baseUrl, status, reason: status === 'pass' ? undefined : firstBad && `${firstBad.name}: ${firstBad.reason ?? firstBad.status}`, variants, duration_ms: Date.now() - started })
       }
     }

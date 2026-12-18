@@ -141,3 +141,27 @@ describe('MCP configuration contract', () => {
     }
   })
 })
+
+describe('run_test_cases evidence', () => {
+  it('reports missing cases, unmatched filters and invalid settings through MCP', async () => {
+    const file = path.join(projectRoot, 'case.md')
+    await fs.writeFile(file, '### TC-01 Cart\nA case with no steps.\n')
+    async function run(args: Record<string, unknown>) {
+      const r = await client.callTool({ name: 'run_test_cases', arguments: {
+        codebase_path: projectRoot, files: [file], compact: true, strict: true, ...args,
+      } })
+      const contents = r.content as { text: string }[]
+      return { error: r.isError, data: JSON.parse(contents[0].text) }
+    }
+    const incomplete = await run({})
+    expect(incomplete.error).toBe(true)
+    expect(incomplete.data.attention[0]).toMatchObject({ id: 'TC-01', status: 'needs_steps' })
+    expect((await run({ strict: false })).error).toBe(false)
+    const empty = await run({ only: ['TC-absent'] })
+    expect(empty.error).toBe(true)
+    expect(empty.data.warnings.join(' ')).toContain('TC-absent')
+    expect(await fs.readFile(empty.data.report_path, 'utf8')).toContain('TC-absent')
+    expect((await run({ viewports: null })).data.error).toContain('viewports')
+    expect((await run({ strict: 'true' })).data.error).toContain('strict')
+  })
+})

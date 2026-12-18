@@ -48,16 +48,16 @@ claude plugin install vibe-testing@vibe-testing
 
 The [Claude directory submission](https://claude.ai/directory/manage/plugins/d502008f-fa6e-425a-bb78-14dd84cecd29) was sent on 2026-10-15 after the owner approved Anthropic's Software Directory Terms and Directory Policy. The earlier revision passed its security scan; content-policy review is pending. Claude has detected current `main` for a new code scan. The plugin on GitHub pins its `npx` dependency and links the [privacy notice](../../PRIVACY.md), but the listing's privacy-policy field remains “No value” because Claude captured listing details at initial submission. No edit route was verified during review. It is not a published listing.
 
-## Smithery
+## Downloadable bundle
 
-Smithery's current publishing documentation accepts local stdio servers as pre-built MCPB bundles. Prepare the validated artifact with:
+Build and validate the local bundle for GitHub Releases.
 
 ```bash
 npm ci
 npm run build:mcpb
 ```
 
-The command writes `artifacts/vibe-testing-0.4.6.mcpb`. It validates schema 0.4, installs locked production dependencies, tests the stdio handshake and 14-tool list, packs the archive, and inspects the result. Smithery's web form accepts hosted HTTP servers; the local MCPB was published through the official Smithery CLI. [The listing is live](https://smithery.ai/servers/aish/vibe-testing) with 14 tools and a downloadable bundle. The [MCPB guide](mcpb.md) records the repeatable publishing workflow.
+The command validates the 15 tools and writes `artifacts/vibe-testing-<version>.mcpb`. Use the [MCPB guide](mcpb.md) for GitHub distribution.
 
 ## PulseMCP
 

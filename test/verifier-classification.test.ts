@@ -47,6 +47,15 @@ describe('verification evidence classification', () => {
     expect(result.verification).toBe('outcome_verified')
   })
 
+  it('does not count a check before an unverified action as proof', async () => {
+    const check = { action: 'assert' as const, selector: 'h1', value: 'Cart', description: 'Check heading' }
+    const click = { action: 'click' as const, selector: '#add', description: 'Add' }
+    const before = await verifyResult(pageStub(), scenario({ steps: [check, click] }), '')
+    expect(before.verification).toBe('smoke_check_passed')
+    const after = await verifyResult(pageStub(), scenario({ steps: [check, click, check] }), '')
+    expect(after.verification).toBe('outcome_verified')
+  })
+
   it('labels an inferred expected-error toast as a smoke check', async () => {
     const result = await verifyResult(pageStub({ toast: 'Validation error' }), scenario({
       name: 'Empty form shows validation',

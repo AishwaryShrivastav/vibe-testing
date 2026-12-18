@@ -40,7 +40,12 @@ export async function verifyResult(
   }
 
   const isFormScenario = scenario.steps.some(s => s.action === 'fill')
-  const hasProofAssertion = scenario.steps.some(hasStrongExplicitAssertion)
+  // Checking the initial page says nothing about a later action.
+  let hasProofAssertion = false
+  for (const step of scenario.steps) {
+    if (['navigate', 'click', 'press', 'fill', 'select', 'upload', 'request'].includes(step.action)) hasProofAssertion = false
+    else if (hasStrongExplicitAssertion(step)) hasProofAssertion = true
+  }
   const expectsError = expectsErrorOutcome(scenario)
 
   // API errors are a strong signal of failure for form submissions

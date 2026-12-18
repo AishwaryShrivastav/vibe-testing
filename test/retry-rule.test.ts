@@ -54,7 +54,11 @@ describe('retry rule: retry once, never hide it', () => {
       '/dashboard': page('<h1>Dashboard</h1><a href="/orders">Orders</a>'),
       '/orders': page('<h1>Orders</h1>'),
       '/flaky': READY_ON_SECOND_LOAD,
-      '/never': page('<h1>Loading</h1>'),
+      '/never': page(`<h1>Loading</h1><script>
+        const attempt = Number(localStorage.attempt || 0) + 1
+        localStorage.attempt = attempt
+        document.querySelector('h1').textContent += ' ' + attempt
+      </script>`),
     })
     shots = await fs.mkdtemp(path.join(os.tmpdir(), 'vibe-retry-'))
   })
@@ -123,6 +127,9 @@ describe('retry rule: retry once, never hide it', () => {
     expect(result.status).toBe('pass')
     expect(result.retry).toMatchObject({ attempts: 2, passed_on_retry: true })
     expect(result.retry?.first_failure).toMatch(/Expected body to contain "Ready"; received "Loading"/)
+    expect(result.screenshot_path).toBe(path.join(shots, 'attempt-2', 'retry-flaky.png'))
+    expect(result.step_logs[0].screenshot_path).toBe(path.join(shots, 'attempt-2', 'retry-flaky_step0.png'))
+    expect(await fs.readFile(result.screenshot_path!)).not.toEqual(await fs.readFile(path.join(shots, 'retry-flaky.png')))
     expect(collectRetryFindings([result])).toEqual([
       expect.stringMatching(/^Status on \/flaky \(\/flaky\): only passed on attempt 2 \(first attempt: .*Loading/),
     ])
@@ -132,7 +139,12 @@ describe('retry rule: retry once, never hide it', () => {
     const result = await run('/never', 1)
     expect(result.status).toBe('fail')
     expect(result.retry).toMatchObject({ attempts: 2, passed_on_retry: false })
-    expect(result.failure_reason).toMatch(/received "Loading"/)
+    expect(result.failure_reason).toMatch(/received "Loading 1"/)
+    for (const shot of [result.screenshot_path!, result.step_logs[0].screenshot_path!, result.step_logs[1].screenshot_path!]) {
+      expect(path.dirname(shot)).toBe(shots)
+      const retryShot = path.join(shots, 'attempt-2', path.basename(shot))
+      expect(await fs.readFile(shot)).not.toEqual(await fs.readFile(retryShot))
+    }
     expect(collectRetryFindings([result])).toEqual([])
   }, 60_000)
 

@@ -5,6 +5,7 @@ import type { CaseResult, CaseRunResult } from './run.js'
 /** Machine-readable outputs of a case run: JSON, JUnit XML, evidence-ledger lines and an HTML page. */
 
 export interface RunMeta {
+  warnings?: string[]
   tool_version: string
   base_url?: string
   /** Commit the run was taken on. */
@@ -23,6 +24,7 @@ export function toJson(run: CaseRunResult, meta: RunMeta, outDir: string): unkno
     base_url: meta.base_url,
     files: meta.files,
     summary: run.summary,
+    warnings: meta.warnings ?? [],
     cases: run.cases.map(c => ({
       id: c.id, title: c.title, priority: c.priority, file: c.file, line: c.line, status: c.status,
       ...(c.reason ? { reason: c.reason } : {}), ...(c.hint ? { hint: c.hint } : {}), base_url: c.base_url, duration_ms: c.duration_ms,
@@ -123,7 +125,7 @@ export function toHtml(run: CaseRunResult, meta: RunMeta, outDir: string): strin
     const variants = c.variants.map(v => {
       const shot = v.result?.screenshot_path
       const failed = v.result?.step_logs.find(l => l.status === 'failed')
-      return `<div class="v ${v.status}"><b>${esc(v.name)}</b> ${v.status}${v.result?.retry?.passed_on_retry ? ' (passed on retry)' : ''}${v.reason && v.status !== 'pass' ? `<div class="why">${esc(oneLine(v.reason))}</div>` : ''}${failed ? `<div class="why">Step: ${esc(failed.step.description)}</div>` : ''}${shot ? `<a href="${href(shot)}"><img loading="lazy" src="${href(shot)}" alt="${esc(c.id)} ${esc(v.name)}"></a>` : ''}</div>`
+      return `<div class="v ${v.status}"><b>${esc(v.name)}</b> ${v.status}${v.status === 'pass' && v.result?.verification_status === 'smoke_check_passed' ? ' (smoke only)' : ''}${v.result?.retry?.passed_on_retry ? ' (passed on retry)' : ''}${v.reason && v.status !== 'pass' ? `<div class="why">${esc(oneLine(v.reason))}</div>` : ''}${failed ? `<div class="why">Step: ${esc(failed.step.description)}</div>` : ''}${shot ? `<a href="${href(shot)}"><img loading="lazy" src="${href(shot)}" alt="${esc(c.id)} ${esc(v.name)}"></a>` : ''}</div>`
     }).join('')
     const src = c.line ? `${esc(path.basename(c.file))}:${c.line}` : esc(path.basename(c.file))
     return `<tr class="${c.status}"><td><b>${esc(c.id)}</b><div class="src">${src}</div></td><td>${esc(c.priority ?? '')}</td><td>${esc(c.title)}${c.hint ? `<div class="hint">${esc(c.hint)}</div>` : ''}${c.reason && !c.variants.length ? `<div class="why">${esc(c.reason)}</div>` : ''}</td><td class="st">${c.status.replace('_', ' ')}</td><td>${variants}</td></tr>`
@@ -141,6 +143,7 @@ tr.pass .st{color:#137333}tr.fail .st,tr.error .st{color:#b3261e;font-weight:700
 <h1>vibe-testing: test cases</h1>
 <div class="meta">${esc(run.started_at)} · ${(run.duration_ms / 1000).toFixed(1)}s · vibe-testing ${esc(meta.tool_version)}${meta.sha ? ` · ${esc(meta.sha.slice(0, 12))}` : ''}${meta.base_url ? ` · ${esc(meta.base_url)}` : ''}</div>
 <div class="sum"><span>${s.total} cases</span><span style="color:#137333">${s.pass} passed</span><span style="color:#b3261e">${s.fail} failed</span><span style="color:#b3261e">${s.error} errors</span><span style="color:#8a6d00">${s.needs_steps} need steps</span><span style="color:#8a6d00">${s.skip} skipped</span></div>
+${(meta.warnings ?? []).map(w => `<p class="why">${esc(w)}</p>`).join('')}
 <p class="meta">Files: ${meta.files.map(f => `<a href="${esc(pathToFileURL(f).href)}">${esc(path.basename(f))}</a>`).join(', ')}</p>
 <table><thead><tr><th>Case</th><th>Pri</th><th>What</th><th>Result</th><th>Variants</th></tr></thead><tbody>
 ${rows}

@@ -104,9 +104,9 @@ const JSON_OPS: Record<string, NonNullable<TestStep['op']>> = {
 
 export function parseViewport(word: string): [number, number] {
   const named: Record<string, [number, number]> = { desktop: [1440, 900], laptop: [1280, 800], tablet: [834, 1194], phone: [390, 844], mobile: [390, 844] }
-  if (named[word.toLowerCase()]) return named[word.toLowerCase()]
+  if (Object.hasOwn(named, word.toLowerCase())) return named[word.toLowerCase()]
   const m = word.match(/^(\d{2,5})x(\d{2,5})$/i)
-  if (!m) throw new Error(`viewport must look like 1440x900 or phone (got ${word})`)
+  if (!m || !Number(m[1]) || !Number(m[2])) throw new Error(`viewport must look like 1440x900 or phone (got ${word})`)
   return [Number(m[1]), Number(m[2])]
 }
 
@@ -276,8 +276,22 @@ function parseJsonSteps(text: string, firstLine: number): ParsedSteps {
   })
   const options: CaseOptions = {}
   const o = obj as Record<string, unknown>
-  if (Array.isArray(o.viewports)) options.viewports = o.viewports.map(v => Array.isArray(v) ? [Number(v[0]), Number(v[1])] as [number, number] : parseViewport(String(v)))
-  if (Array.isArray(o.motion)) options.motion = o.motion.map(m => parseMotion(String(m)))
+  if (o.viewports !== undefined) {
+    if (!Array.isArray(o.viewports) || !o.viewports.length) throw new DslError('viewports must be a non-empty array', firstLine)
+    options.viewports = o.viewports.map(v => {
+      if (typeof v === 'string') return parseViewport(v)
+      if (!Array.isArray(v) || v.length !== 2 || !v.every(n => Number.isSafeInteger(n) && n > 0)) {
+        throw new DslError('each viewport must be a name, a size like 390x844, or two positive integers [width, height]', firstLine)
+      }
+      return [v[0], v[1]]
+    })
+  }
+  if (o.motion !== undefined) {
+    if (!Array.isArray(o.motion) || !o.motion.length || !o.motion.every(m => typeof m === 'string')) {
+      throw new DslError('motion must be a non-empty array of strings', firstLine)
+    }
+    options.motion = o.motion.map(parseMotion)
+  }
   if (o.auth === true || o.auth === false || typeof o.auth === 'string') options.auth = o.auth as true | string | false
   if (typeof o.route === 'string') options.route = o.route
   if (typeof o.base === 'string') options.base = o.base

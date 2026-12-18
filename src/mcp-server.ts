@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { withLogOutput } from './utils/logger.js'
+import { caseRunFailed, compactCases } from './engine/cases/summary.js'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
@@ -356,6 +358,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           priorities: { type: 'array', items: { type: 'string' }, description: 'Only these priorities, e.g. ["P0"].' },
           viewports: { type: 'array', items: { type: 'string' }, description: 'Default viewports for cases without @viewports, e.g. ["1440x900", "390x844"].' },
           motion: { type: 'array', items: { type: 'string', enum: ['full', 'reduce'] }, description: 'Default motion settings for cases without @motion.' },
+          compact: { type: 'boolean', description: 'Return counts, exceptions and evidence paths. Full details stay on disk.' },
+          strict: { type: 'boolean', description: 'Also fail omitted requested settings, skips, missing steps, empty selections, unmatched IDs and file warnings.' },
+          require_outcome: { type: 'boolean', description: 'Fail a passing variant that did not verify an outcome.' },
           include_tags: { type: 'array', items: { type: 'string' }, description: 'Also run cases tagged live or manual.' },
           out_dir: { type: 'string', description: 'Output folder (default <codebase_path>/.vibe/cases).' },
           junit: { type: 'string', description: 'Write JUnit XML to this path.' },
@@ -372,7 +377,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
 
 // ─── Tool Handlers ────────────────────────────────────────────────────────────
 
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
+server.setRequestHandler(CallToolRequestSchema, async (request) => withLogOutput('stderr', async () => {
   const { name } = request.params
   const args = (request.params.arguments ?? {}) as Record<string, unknown>
 
@@ -399,24 +404,35 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return {
       content: [{
         type: 'text',
-        text: `Error in ${name}: ${err instanceof Error ? err.message : String(err)}`,
+        text: name === 'run_test_cases' && args.compact === true
+          ? JSON.stringify({ error: err instanceof Error ? err.message : String(err) })
+          : `Error in ${name}: ${err instanceof Error ? err.message : String(err)}`,
       }],
       isError: true,
     }
   }
-})
+}))
 
 // ─── run_test_cases ───────────────────────────────────────────────────────────
 
 async function handleRunTestCases(args: Record<string, unknown>) {
-  const files = (args.files as string[] | undefined)?.filter(f => typeof f === 'string' && f.trim())
+  for (const option of ['strict', 'compact', 'require_outcome', 'headed']) {
+    if (option in args && typeof args[option] !== 'boolean') throw new Error(`${option} must be a boolean`)
+  }
+  for (const option of ['files', 'viewports', 'motion', 'only', 'priorities', 'include_tags']) {
+    const list = args[option]
+    if (option in args && (!Array.isArray(list) || (!list.length && option !== 'include_tags') ||
+        list.some(item => typeof item !== 'string' || !item.trim()))) throw new Error(`Invalid ${option} list`)
+  }
+  const files = args.files as string[] | undefined
   if (!files?.length) throw new Error('files is required: one or more markdown or JSON case files')
   if (args.ledger && !args.ledger_task) throw new Error('ledger needs ledger_task')
   const { runCaseFiles } = await import('./engine/cases/index.js')
   const { parseViewport } = await import('./engine/cases/dsl.js')
   const projectRoot = (args.codebase_path as string | undefined) ?? process.cwd()
   const fileConfig = await loadRunConfig({ projectRoot, codebasePath: projectRoot, headed: (args.headed as boolean | undefined) ?? false })
-  const out = await runCaseFiles({
+  const out = await withLogOutput('quiet', () => runCaseFiles({
+    strict: args.strict === true, requireOutcome: args.require_outcome === true,
     files, projectRoot, toolVersion: PKG_VERSION,
     config: fileConfig,
     baseUrl: args.url as string | undefined,
@@ -428,7 +444,9 @@ async function handleRunTestCases(args: Record<string, unknown>) {
     outDir: args.out_dir as string | undefined,
     junit: args.junit as string | undefined,
     ledger: args.ledger ? { file: args.ledger as string, task: args.ledger_task as string, stage: args.ledger_stage as string | undefined } : undefined,
-  })
+  }))
+  const isError = caseRunFailed(out, args.strict === true)
+  if (args.compact === true) return { content: [{ type: 'text' as const, text: JSON.stringify(compactCases(out)) }], isError }
   const cases = out.run.cases.map(c => ({
     id: c.id, title: c.title, priority: c.priority, status: c.status,
     ...(c.reason ? { reason: c.reason } : {}),
@@ -436,7 +454,7 @@ async function handleRunTestCases(args: Record<string, unknown>) {
     variants: c.variants.map(v => ({ name: v.name, status: v.status, ...(v.reason && v.status !== 'pass' ? { reason: v.reason.split('\n')[0].slice(0, 300) } : {}), screenshot: v.result?.screenshot_path })),
   }))
   const text = JSON.stringify({ summary: out.run.summary, report_path: out.report_path, results_path: out.json_path, junit_path: out.junit_path, ledger_path: out.ledger_path, sha: out.sha, warnings: out.warnings, cases }, null, 2)
-  return { content: [{ type: 'text' as const, text }], isError: out.run.summary.fail > 0 || out.run.summary.error > 0 }
+  return { content: [{ type: 'text' as const, text }], isError }
 }
 
 // ─── scan_codebase ────────────────────────────────────────────────────────────
