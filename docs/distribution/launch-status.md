@@ -11,7 +11,13 @@ Use the links below to check the latest release. A source version can precede it
 | npm | [Latest package](https://registry.npmjs.org/vibe-testing/latest) |
 | MCP Registry | [Latest entry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AishwaryShrivastav%2Fvibe-testing/versions/latest) |
 
-The December 18 release candidate is 0.7.0 with 15 tools. Both registries showed 0.6.0 before publication. [Smithery retired its API and accounts](https://www.smithery.ai/future) on October 31. The earlier listing now returns 404. Use GitHub Releases for the MCPB.
+## December 18, 2026
+
+[Version 0.7.0](https://github.com/AishwaryShrivastav/vibe-testing/releases/tag/v0.7.0) ships 15 tools. The [tag workflow](https://github.com/AishwaryShrivastav/vibe-testing/actions/runs/50328208546) records the npm and MCP Registry steps. Verify [npm 0.7.0](https://registry.npmjs.org/vibe-testing/0.7.0) and [MCP Registry 0.7.0](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.AishwaryShrivastav%2Fvibe-testing/versions/0.7.0) directly. The GitHub release includes the MCPB and its SHA-256 checksum.
+
+Both Node 20 and 22 passed 752 checks with one platform-specific skip. The container and desktop handshake passed. The [public example](https://testing.tfgstudio.com/first-test.md) passed on desktop and phone with full and reduced motion against the live TFG site. GitHub Pages hosts the repository site. The public domain redirects to TFG.
+
+[Smithery retired its API and accounts](https://www.smithery.ai/future) on October 31. The earlier listing now returns 404. Use GitHub Releases for the MCPB.
 
 ## External submissions recorded on October 15, 2026
 
