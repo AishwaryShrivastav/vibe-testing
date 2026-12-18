@@ -26,8 +26,8 @@ npx vibe-testing@latest init
 For a repeatable check, [write a Markdown case](docs/test-cases.md) in `checks.md` and start your app locally. Run all four browser settings with one JSON summary.
 
 ```bash
-npx -y vibe-testing@0.7.0 install-browser
-npx -y vibe-testing@0.7.0 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open
+npx -y vibe-testing@0.7.1 install-browser
+npx -y vibe-testing@0.7.1 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open
 ```
 
 Use `compact`, `strict` and `require_outcome` in the MCP tool `run_test_cases` for the same behavior. Inspect `attention` first. The report, step logs and screenshots remain on disk. Give each run a separate output directory with `--out` to retain previous evidence.
