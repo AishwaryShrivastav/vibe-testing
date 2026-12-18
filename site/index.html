@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Code-aware browser testing for AI coding agents. Detect routes, run Playwright checks, compare results, and review an evidence-based report.">
-  <meta name="theme-color" content="#f3f0e8">
+  <meta name="theme-color" content="#f3f9fc">
   <meta name="analytics-endpoint" content="">
   <meta property="og:title" content="vibe-testing | Code-aware browser testing">
   <meta property="og:description" content="Detect real application routes, run Playwright checks, compare results, and review the evidence before release.">
@@ -23,273 +23,262 @@
     "operatingSystem": "macOS, Windows, Linux",
     "url": "https://vibetesting.tfgstudio.com/",
     "downloadUrl": "https://www.npmjs.com/package/vibe-testing",
-    "softwareVersion": "0.6.0",
+    "softwareVersion": "0.7.0",
     "license": "https://opensource.org/licenses/MIT"
   }
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script type="module" src="download-count.js"></script>
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
-
-  <header class="site-header">
-    <a class="wordmark" href="#top" aria-label="vibe-testing home">
-      <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 5h22v20H4z"/><path d="M9 11h4v4H9zm8 0h4v4h-4zM9 19h12"/></svg>
-      <span>vibe-testing</span>
-      <span class="version">v0.6.0</span>
-    </a>
-    <nav aria-label="Primary navigation">
-      <a href="#report">Report</a>
-      <a href="#tools">14 tools</a>
-      <a href="#install">Install</a>
-      <a href="https://github.com/AishwaryShrivastav/vibe-testing" data-event="nav_github">GitHub</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 4a2 2 0 0 0-2-1H5a2 2 0 0 0-2 2v8a2 2 0 0 0 1 2"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+  </svg>
+  <header class="site-header wrap">
+    <a class="wordmark" href="#top"><img src="favicon.svg" width="36" height="36" alt="">vibe-testing</a>
+    <nav aria-label="Primary">
+      <a href="#install" data-event="nav_install">Quickstart</a>
+      <a href="#cases">Test cases</a>
+      <a href="#report">Reports</a>
+      <a href="#tools">MCP tools</a>
     </nav>
-    <a class="header-action" href="#install" data-event="nav_install">Run your first check</a>
+    <a class="github" href="https://github.com/AishwaryShrivastav/vibe-testing" data-event="nav_github">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.9 1.2 1.9 1.2 3.2 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v2.9c0 .3.2.6.8.5A11.6 11.6 0 0 0 12 .7"/></svg>
+      GitHub <svg aria-hidden="true" class="external"><use href="#arrow"/></svg>
+    </a>
   </header>
-
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <p class="kicker">Code-aware tests / browser evidence / regression history</p>
-        <h1>Test what your coding agent changed.</h1>
-        <p class="hero-intro">vibe-testing reads routes and forms from your codebase, runs Playwright checks, and compares each run with the previous result.</p>
-
-        <div class="command" data-command-block>
-          <code>npx vibe-testing@latest init</code>
-          <button type="button" data-copy-command data-event="hero_copy_install" aria-label="Copy install command">
-            <span data-copy-label>Copy</span>
-          </button>
+    <section class="hero">
+      <div class="wrap split">
+        <div>
+          <a class="version" href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/CHANGELOG.md"><span>v0.7.0</span> Compact reports and strict CI <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <h1>Test what your<br>agent <em>changed.</em></h1>
+          <p>Vibe Testing reads your routes and forms, runs Playwright in a real browser, and shows you what broke since the last run.</p>
+          <div class="actions">
+            <a class="primary" href="#install" data-event="hero_install">Run your first test <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="#cases">Try the example</a>
+          </div>
+          <div class="facts"><span>Open source</span> <span>Runs locally</span> <span>No API key</span></div>
         </div>
 
-        <div class="hero-links">
-          <a class="button primary" href="https://www.npmjs.com/package/vibe-testing" data-event="hero_npm">Open on npm</a>
-          <a class="button text" href="https://github.com/AishwaryShrivastav/vibe-testing" data-event="hero_github">Read the source</a>
-        </div>
-
-        <dl class="proof-strip" aria-label="Product facts">
-          <div><dt>14</dt><dd>testing tools</dd></div>
-          <div><dt>0</dt><dd>internal LLM calls</dd></div>
-          <div><dt>3</dt><dd>ways to run</dd></div>
-          <div><dt data-npm-downloads>5,381</dt><dd>npm downloads<br><span data-npm-date>through 12 Oct 2026</span></dd></div>
-        </dl>
-      </div>
-
-      <div class="dossier" aria-label="Example regression report">
-        <div class="dossier-topline">
-          <span>QA-048 / EXAMPLE REPORT</span>
-          <div class="run-switch" role="group" aria-label="Select report run">
-            <button type="button" data-run="previous">Previous</button>
-            <button type="button" data-run="current" class="active" aria-pressed="true">Current</button>
-          </div>
-        </div>
-
-        <div class="verdict" data-verdict>
-          <div>
-            <p>Release verdict</p>
-            <strong>BLOCKED</strong>
-          </div>
-          <span class="verdict-stamp">1 regression</span>
-        </div>
-
-        <div class="run-meta">
-          <span><b>project</b> atlas-web</span>
-          <span><b>commit</b> 31da2e7</span>
-          <span><b>duration</b> 42.8s</span>
-        </div>
-
-        <section class="delta" aria-labelledby="delta-title">
-          <div class="section-label"><span id="delta-title">Changes since last run</span><code>snapshot_diff</code></div>
-          <div class="delta-row fixed">
-            <span class="delta-mark">FIXED</span>
-            <code>/login</code>
-            <span>redirect and session verified</span>
-          </div>
-          <div class="delta-row regression" data-regression-row>
-            <span class="delta-mark">REGRESSION</span>
-            <code>/checkout</code>
-            <span data-regression-copy>payment request returned 500</span>
-          </div>
-          <div class="delta-row new">
-            <span class="delta-mark">NEW</span>
-            <code>/account/security</code>
-            <span>route found, coverage missing</span>
-          </div>
-        </section>
-
-        <div class="evidence-grid">
-          <section class="evidence-card critical">
-            <div class="section-label"><span>Blocking evidence</span><span>01</span></div>
-            <p class="route">POST /api/checkout</p>
-            <p class="failure">Expected 200, observed 500</p>
-            <div class="console-line"><span>console</span><code>PaymentError: price_id missing</code></div>
-          </section>
-          <section class="evidence-card image-proof">
-            <div class="section-label"><span>Screenshot</span><span>STEP 04</span></div>
-            <div class="mock-browser" aria-label="Stylized screenshot of checkout error">
-              <div class="browser-bar"><i></i><i></i><i></i><span>/checkout</span></div>
-              <div class="mock-content"><span>Complete order</span><b>We could not process this payment.</b><small>Try again or use another method.</small></div>
+        <figure class="demo" aria-label="Interactive example of a checkout regression">
+          <figcaption>
+            <span class="label">Example run</span>
+            <div class="switch" role="group" aria-label="Select checkout run">
+              <button id="previous" data-run="previous" aria-pressed="false">Previous</button>
+              <button data-run="current" aria-pressed="true">Current</button>
             </div>
-          </section>
-        </div>
-
-        <footer class="dossier-footer">
-          <span>OUTCOME VERIFIED 6 / 8</span>
-          <span>API ERRORS 1</span>
-          <span>CONSOLE ERRORS 1</span>
-        </footer>
-      </div>
-    </section>
-
-    <section class="report-section" id="report">
-      <header class="section-heading">
-        <p class="kicker">The report is the product</p>
-        <h2>A release decision with receipts.</h2>
-        <p>Each run leaves a self-contained HTML report with route coverage, browser screenshots, observed API calls, console errors, and the steps needed to reproduce a failure.</p>
-      </header>
-
-      <div class="report-frame">
-        <aside class="report-rail" aria-label="Report summary">
-          <div class="rail-head"><span>RUN 048</span><b>BLOCKED</b></div>
-          <dl>
-            <div><dt>Passed</dt><dd>7</dd></div>
-            <div class="bad"><dt>Failed</dt><dd>1</dd></div>
-            <div><dt>Outcome verified</dt><dd>6</dd></div>
-            <div><dt>Smoke checks</dt><dd>1</dd></div>
-          </dl>
-          <p>Generated locally.<br>No API key required.</p>
-        </aside>
-
-        <div class="report-body">
-          <div class="report-body-head">
-            <div><span class="eyebrow">Blocking issue</span><h3>Checkout fails before order creation</h3></div>
-            <span class="severity">P0</span>
+          </figcaption>
+          <div class="window">
+            <div class="browser-bar">
+              <span class="lights" aria-hidden="true"></span><code>localhost:3000/checkout</code>
+            </div>
+            <div class="checkout">
+              <div class="product">
+                <img alt="" width="86" height="78" src="headphones.svg">
+                <div>Studio headphones<small>Ocean blue · Qty 1</small></div>
+                <b>$129</b>
+              </div>
+              <div class="submit">Place order
+                <svg aria-hidden="true" class="pointer" viewBox="0 0 28 32"><path d="M3 2 25 16 15 18 9 28Z"/></svg>
+              </div>
+              <div id="outcome" role="status">Payment failed</div>
+            </div>
+            <div class="trace">
+              <div class="trace-head">
+                <strong>Checkout test</strong>
+                <button data-replay><svg aria-hidden="true"><use href="#replay"/></svg>Replay</button>
+              </div>
+              <ol>
+                <li><svg aria-hidden="true"><use href="#check"/></svg>Open /checkout</li>
+                <li><svg aria-hidden="true"><use href="#check"/></svg>Click “Place order”</li>
+                <li class="result"><span aria-hidden="true" id="mark">×</span>POST /api/checkout <b id="status">500</b></li>
+              </ol>
+            </div>
           </div>
-          <div class="finding-grid">
-            <div><span>Route</span><code>/checkout</code></div>
-            <div><span>Action</span><p>Submit a valid card</p></div>
-            <div><span>Expected</span><p>Order confirmation appears</p></div>
-            <div><span>Observed</span><p>Payment API returned 500</p></div>
-          </div>
-          <ol class="steps">
-            <li><span>01</span><p>Open <code>/pricing</code> and choose the Pro plan.</p><b>PASS</b></li>
-            <li><span>02</span><p>Enter the account and billing details found in the form schema.</p><b>PASS</b></li>
-            <li><span>03</span><p>Submit payment and wait for the order request.</p><b class="fail-text">FAIL</b></li>
-          </ol>
-          <div class="report-footnote"><span>Coverage gap</span><p>The new <code>/account/security</code> route has no completed scenario.</p></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section split start" id="install">
+      <div>
+        <p class="label">Quickstart</p>
+        <h2>Run your first test</h2>
+        <p>Start your app locally and open a terminal in the project folder. Use Node.js 20 or later. Replace the example URL with your app’s address.</p>
+        <p class="notice"><strong>Use test data.</strong> Exploration can submit forms and create records. <a href="#limits">See limits</a></p>
+      </div>
+      <div>
+        <div class="modes" role="group" aria-label="Setup method">
+          <button data-mode="cli" aria-pressed="true">CLI</button>
+          <button data-mode="agent" aria-pressed="false">Editor MCP</button>
+          <button data-mode="plugin" aria-pressed="false">Agent plugin</button>
+        </div>
+        <div id="cli">
+          <h3>Install Chromium once for this version.</h3>
+          <div class="command" data-command-block><code>npx vibe-testing@latest install-browser</code><button data-copy-command data-event="install_browser">Copy</button></div>
+          <h3>Run a browser test.</h3>
+          <div class="command" data-command-block><code>npx vibe-testing@latest run http://localhost:3000</code><button data-copy-command data-event="install_cli">Copy</button></div>
+          <p>Open <code>.vibe/report.html</code> to review failures. Run the same command after a change to compare results.</p>
+        </div>
+        <div id="agent" hidden>
+          <h3>Set up your editor.</h3>
+          <p>This installs Chromium, registers the MCP server in detected editors and writes project guidance and configuration files.</p>
+          <div class="command" data-command-block><code>npx vibe-testing@latest init</code><button data-copy-command data-event="install_init">Copy</button></div>
+          <h3>Start a new agent session and ask</h3>
+          <div class="command" data-command-block><code>Scan this codebase and test it against http://localhost:3000 with vibe-test. Show me the failures and the report.</code><button data-copy-command>Copy</button></div>
+          <a href="https://github.com/AishwaryShrivastav/vibe-testing#mcp-setup">Setup for Codex, Cursor, VS Code and more →</a>
+        </div>
+        <div id="plugin" hidden>
+          <h3>Install the plugin in Claude Code.</h3>
+          <div class="command" data-command-block><code>claude plugin marketplace add AishwaryShrivastav/vibe-testing
+claude plugin install vibe-testing@vibe-testing</code><button data-copy-command data-event="install_plugin">Copy</button></div>
+          <h3>Install Chromium and restart Claude Code.</h3>
+          <div class="command" data-command-block><code>npx vibe-testing@latest install-browser</code><button data-copy-command>Copy</button></div>
+          <p>Ask the agent to use the <code>release-qa</code> skill to test your local app and show you the report.</p>
+          <a href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/docs/distribution/mcpb.md">Claude Desktop bundle instructions →</a>
         </div>
       </div>
     </section>
 
-    <section class="difference">
-      <header class="section-heading compact">
-        <p class="kicker">What the browser remembers</p>
-        <h2>Your agent gets continuity between runs.</h2>
-      </header>
-      <div class="difference-grid">
-        <article>
-          <span class="index">A</span>
-          <h3>It reads the app before clicking.</h3>
-          <p>Routes, forms, field names, existing tests, and coverage gaps come from the codebase. The agent starts with the product you built.</p>
-          <code>scan_codebase, then get_context</code>
-        </article>
-        <article>
-          <span class="index">B</span>
-          <h3>It keeps a regression ledger.</h3>
-          <p>Run snapshots preserve pass and fail state by route. The next run separates fixes, regressions, known failures, and new routes.</p>
-          <code>snapshot_diff + route_changes</code>
-        </article>
-        <article>
-          <span class="index">C</span>
-          <h3>It returns evidence to the agent.</h3>
-          <p>Step logs, screenshots, network observations, and verification status let the coding agent repair the failure and rerun the smallest scenario.</p>
-          <code>execute_scenario, then generate_report</code>
-        </article>
+    <section class="dark" id="cases">
+      <div class="wrap section split">
+        <div>
+          <p class="label">Markdown test cases</p>
+          <h2>Try a real test</h2>
+          <p>Run a browser test without setting up an app. This case compares checkout runs on the TFG Studio product page at two screen sizes, each with full and reduced motion.</p>
+          <p>With <a href="#install">Chromium installed</a>, <a href="first-test.md" download>download first-test.md</a> and run this command in the same folder.</p>
+          <div class="command" data-command-block><code>npx vibe-testing@latest cases first-test.md</code><button data-copy-command data-event="install_cases">Copy</button></div>
+          <p>Check all four results in <code>.vibe/cases/report.html</code>.</p>
+        </div>
+        <div class="source">
+          <div class="file-head"><span>first-test.md</span><a href="first-test.md" download>Download ↓</a></div>
+          <pre><code><b>### TC-01 Compare checkout runs (P0)</b>
+
+```vibe
+<i>@base</i> https://testing.tfgstudio.com/
+<i>@viewports</i> 1440x900 390x844
+<i>@motion</i> full reduce
+<em>open</em> /
+<em>see</em> #outcome "Payment failed"
+<em>click</em> #previous
+<em>see</em> #outcome "Order confirmed"
+<em>no-horizontal-scroll</em>
+```</code></pre>
+        </div>
       </div>
-      <p class="llm-note"><strong>The runner makes zero internal LLM calls.</strong> Your editor's model decides what to test. vibe-testing handles the browser, deterministic checks, memory, and report.</p>
     </section>
-
-    <section class="tools-section" id="tools">
-      <header class="section-heading split">
-        <div><p class="kicker">Fourteen MCP tools</p><h2>Inspect one route or run the full test.</h2></div>
-        <p>The MCP server exposes each stage, so an agent can inspect context, test one route, examine evidence, fix the code, and rerun the affected flow.</p>
-      </header>
-
+    <section class="wrap section split" id="report">
+      <div>
+        <p class="label">Browser evidence</p>
+        <h2>What changed?</h2>
+        <p>The first run saves a snapshot. The next run compares routes and flags new failures, fixes and known problems. Your agent gets the same comparison in <code>snapshot_diff</code>.</p>
+        <p>Use the HTML report to match a failed step to a screenshot, an API response or a console error.</p>
+        <a href="https://github.com/AishwaryShrivastav/vibe-testing#memory-and-regression-detection">How run history works →</a>
+      </div>
+      <article class="report">
+        <div class="file-head"><span>EXAMPLE REPORT</span><code>.vibe/report.html</code></div>
+        <dl>
+          <div><dt>Outcome verified</dt><dd>/login</dd></div>
+          <div><dt>Coverage gap</dt><dd>/settings</dd></div>
+          <div class="failure"><dt>Regression</dt><dd>/checkout</dd></div>
+        </dl>
+        <h3>Payment failed after “Place order”</h3>
+        <p>The previous run returned HTTP 200. This time <code>POST /api/checkout</code> returned HTTP 500. The order confirmation never appeared.</p>
+        <a href="#top">Replay the example ↑</a>
+      </article>
+    </section>
+    <section class="wrap section split" id="tools">
+      <div>
+        <p class="label">Model Context Protocol</p>
+        <h2>15 tools for your agent</h2>
+        <p>Your editor’s model chooses the next action. Vibe Testing handles the browser, checks, history and reports with zero internal LLM calls.</p>
+        <a href="https://github.com/AishwaryShrivastav/vibe-testing#mcp-tools-reference">MCP reference →</a>
+      </div>
       <div class="tool-ledger">
-        <div class="tool-group">
-          <h3>Understand</h3>
-          <div><code>configure</code><span>Detect the framework, server, and authentication method.</span></div>
-          <div><code>scan_codebase</code><span>Map routes, forms, tests, and changes.</span></div>
-          <div><code>get_context</code><span>Read the source behind one feature.</span></div>
-          <div><code>get_coverage</code><span>See source test references and open gaps.</span></div>
-          <div><code>suggest_tests</code><span>Turn gaps into runnable scenarios.</span></div>
-        </div>
-        <div class="tool-group">
-          <h3>Exercise</h3>
-          <div><code>login</code><span>Enter authenticated test state.</span></div>
-          <div><code>scan_page_elements</code><span>Inventory interactive controls.</span></div>
-          <div><code>explore_page</code><span>Probe broad page behavior.</span></div>
-          <div><code>execute_scenario</code><span>Run exact steps with evidence.</span></div>
-          <div><code>take_screenshot</code><span>Capture a visual checkpoint.</span></div>
-        </div>
-        <div class="tool-group">
-          <h3>Decide</h3>
-          <div><code>generate_report</code><span>Build the reviewable HTML dossier.</span></div>
-          <div><code>run_full_test</code><span>Scan, execute, compare, and report.</span></div>
-          <div><code>run_converge</code><span>Repeat until the threshold is met.</span></div>
-          <div><code>cleanup</code><span>Close browsers and free resources.</span></div>
-        </div>
+        <details open>
+          <summary>Understand the code</summary>
+          <dl>
+            <div><dt><code>configure</code></dt><dd>Detect the app and server.</dd></div>
+            <div><dt><code>scan_codebase</code></dt><dd>Find routes, forms and changes.</dd></div>
+            <div><dt><code>get_context</code></dt><dd>Read the source for one feature.</dd></div>
+            <div><dt><code>get_coverage</code></dt><dd>Identify gaps in existing tests.</dd></div>
+            <div><dt><code>suggest_tests</code></dt><dd>Plan scenarios for those gaps.</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>Exercise the browser</summary>
+          <dl>
+            <div><dt><code>login</code></dt><dd>Sign in with a test account.</dd></div>
+            <div><dt><code>scan_page_elements</code></dt><dd>List interactive controls.</dd></div>
+            <div><dt><code>explore_page</code></dt><dd>Try controls and look for errors.</dd></div>
+            <div><dt><code>execute_scenario</code></dt><dd>Follow specific steps.</dd></div>
+            <div><dt><code>take_screenshot</code></dt><dd>Save a visual checkpoint.</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>Run tests and review results</summary>
+          <dl>
+            <div><dt><code>run_test_cases</code></dt><dd>Run Markdown or JSON cases.</dd></div>
+            <div><dt><code>run_full_test</code></dt><dd>Scan, test, compare and report.</dd></div>
+            <div><dt><code>run_converge</code></dt><dd>Repeat runs against a threshold.</dd></div>
+            <div><dt><code>generate_report</code></dt><dd>Build the HTML report.</dd></div>
+            <div><dt><code>cleanup</code></dt><dd>Close browsers and free resources.</dd></div>
+          </dl>
+        </details>
       </div>
     </section>
-
-    <section class="install-section" id="install">
-      <header class="section-heading compact">
-        <p class="kicker">Pick your entry point</p>
-        <h2>Install vibe-testing.</h2>
-        <p>Node 20 or newer. MIT licensed. The first run installs the matching Playwright Chromium build.</p>
-      </header>
-
-      <div class="install-options">
-        <article class="install-card featured">
-          <div class="install-type"><span>Fastest</span><b>CLI + editor setup</b></div>
-          <p>Detect installed editors, register the MCP server, and create project guidance.</p>
-          <div class="mini-command" data-command-block><code>npx vibe-testing@latest init</code><button type="button" data-copy-command data-event="install_init"><span data-copy-label>Copy</span></button></div>
-        </article>
-        <article class="install-card">
-          <div class="install-type"><span>Direct</span><b>One-off browser run</b></div>
-          <p>Run against a local or deployed app without an editor integration.</p>
-          <div class="mini-command" data-command-block><code>npx vibe-testing@latest run http://localhost:3000</code><button type="button" data-copy-command data-event="install_cli"><span data-copy-label>Copy</span></button></div>
-        </article>
-        <article class="install-card">
-          <div class="install-type"><span>Portable</span><b>Agent Plugin</b></div>
-          <p>Load the repository to get the MCP server and the senior-QA release skill together.</p>
-          <div class="mini-command" data-command-block><code>claude plugin marketplace add AishwaryShrivastav/vibe-testing</code><button type="button" data-copy-command data-event="install_plugin"><span data-copy-label>Copy</span></button></div>
-        </article>
-      </div>
-      <div class="compatibility"><span>Works with</span><b>Claude Code</b><b>Cursor</b><b>Windsurf</b><b>VS Code</b><b>Roo Code</b><b>Cline</b></div>
-    </section>
-
-    <section class="first-users">
+    <section class="wrap section split" id="limits">
       <div>
-        <p class="kicker">Maintainer-assisted setup</p>
-        <h2>Run a release check on one app.</h2>
+        <p class="label">Usage and limits</p>
+        <h2>Before you run</h2>
+        <p>Keep tests on local or staging apps you control. Use test accounts and keep <code>.vibe/</code> out of version control.</p>
+        <a href="https://github.com/AishwaryShrivastav/vibe-testing/issues/new?title=Founding%20QA%20run&amp;body=App%20framework%3A%0APublic%20demo%20or%20local%20setup%3A%0AThe%20flow%20I%20need%20to%20trust%3A%0APreferred%20time%20zone%3A" data-event="founding_qa_request">Request setup help on GitHub →</a>
       </div>
       <div>
-        <p>I am working with the first ten teams directly. We will install vibe-testing, run a release check, and use the report to improve the product. Thirty minutes.</p>
-        <a class="button primary large" href="https://github.com/AishwaryShrivastav/vibe-testing/issues/new?title=Founding%20QA%20run&body=App%20framework%3A%0AApp%20URL%20or%20local%20setup%3A%0AThe%20flow%20I%20need%20to%20trust%3A%0APreferred%20time%20zone%3A" data-event="founding_qa_request">Request a founding QA run</a>
+        <details>
+          <summary>How do I keep CI results short and strict?</summary>
+          <p>In v0.7.0, add <code>--compact --strict</code> to <code>cases</code> or pass <code>{"compact":true,"strict":true}</code> with the files to <b>run_test_cases</b>.</p>
+          <p>The summary keeps counts, failures, passes on retry, warnings, skipped cases, cases missing steps and artifact paths. Strict mode also fails on empty selections, file warnings, skips and missing steps. Add <code>--require-outcome</code> or <code>require_outcome</code> to fail variants that only pass smoke checks.</p>
+          <div class="command" data-command-block><code>npx vibe-testing@latest cases first-test.md --compact --strict --no-open</code><button data-copy-command>Copy</button></div>
+          <p>Full HTML and JSON stay on disk. Add <code>--junit junit.xml</code> for CI or <code>--ledger evidence.jsonl --ledger-task checkout</code> to append evidence per case.</p>
+        </details>
+        <details>
+          <summary>Can I reuse a signed-in session?</summary>
+          <p>For OAuth, sign in manually first. Configure <code>auth.storage_state</code> with a Playwright state file or set <code>auth.cookies</code> with test cookies. Use <code>@auth</code> in a Markdown case, or <code>@auth owner</code> for a named test account.</p>
+          <p>Local memory may contain unencrypted credentials. Keep session files private and review screenshots before sharing. <a href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/PRIVACY.md">Privacy details</a></p>
+        </details>
+        <details>
+          <summary>Can exploration change my data?</summary>
+          <p>Yes. The default can create records. Set <code>explore.writes</code> to <code>"none"</code> in <code>vibe.config.json</code> to limit submissions during exploration. Explicit test steps can still make changes.</p>
+        </details>
+        <details>
+          <summary>What does a passing check prove?</summary>
+          <p>Exploration uses signals such as URL changes and API errors. A page can load while a calculation is wrong. Add explicit checks for business rules. Cases with only prose need steps before they can pass.</p>
+          <a href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/docs/test-cases.md">Test case syntax and options →</a>
+        </details>
+        <details>
+          <summary>Can I run without source code?</summary>
+          <p>Run the CLI from an empty folder with a staging URL. It can follow visible links, but it cannot infer routes or field names from source files. Run again in the same folder to compare results.</p>
+        </details>
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wordmark footer-mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 5h22v20H4z"/><path d="M9 11h4v4H9zm8 0h4v4h-4zM9 19h12"/></svg><span>vibe-testing</span></div>
-    <p>Code-aware browser testing for AI coding agents.</p>
-    <div><a href="https://www.npmjs.com/package/vibe-testing" data-event="footer_npm">npm</a><a href="https://github.com/AishwaryShrivastav/vibe-testing" data-event="footer_github">GitHub</a><a href="https://registry.modelcontextprotocol.io/?q=io.github.AishwaryShrivastav%2Fvibe-testing" data-event="footer_registry">MCP Registry</a></div>
+  <footer class="wrap">
+    <a class="wordmark" href="#top"><img src="favicon.svg" width="30" height="30" alt="">vibe-testing</a>
+    <dl><dt data-npm-downloads>5,381</dt> <dd>npm downloads <span data-npm-date>through 12 Oct 2026</span></dd></dl>
+    <nav aria-label="Resources">
+      <a href="https://www.npmjs.com/package/vibe-testing" data-event="footer_npm">npm</a>
+      <a href="https://github.com/AishwaryShrivastav/vibe-testing" data-event="footer_github">GitHub</a>
+      <a href="https://registry.modelcontextprotocol.io/?q=io.github.AishwaryShrivastav%2Fvibe-testing" data-event="footer_registry">MCP Registry</a>
+      <a href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/LICENSE">MIT license</a>
+    </nav>
   </footer>
 </body>
 </html>

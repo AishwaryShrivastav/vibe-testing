@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 174">
+  <defs>
+    <linearGradient id="band" x2=".3" y2="1">
+      <stop stop-color="#90c7ff"/><stop offset=".34" stop-color="#3375e9"/><stop offset=".74" stop-color="#2253cb"/><stop offset="1" stop-color="#032769"/>
+    </linearGradient>
+    <linearGradient id="pad" x2="1" y2=".4">
+      <stop stop-color="#001955"/><stop offset=".5" stop-color="#1841ac"/><stop offset="1" stop-color="#041e74"/>
+    </linearGradient>
+    <radialGradient id="cup" cx=".28" cy=".1" r=".93">
+      <stop stop-color="#8bd1ff"/><stop offset=".46" stop-color="#408cff"/><stop offset="1" stop-color="#184ed8"/>
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="100" cy="154" rx="69" ry="6" fill="#143faf" opacity=".24" filter="url(#blur)"/>
+  <g transform="rotate(-13 100 90)">
+    <path d="M34 100C9-10 181-18 158 107" stroke="#0f3699" stroke-width="19" fill="none"/>
+    <path d="M32 107C4-13 183-20 156 107" stroke="url(#band)" stroke-width="15" fill="none"/>
+    <path d="M37 48C54 12 117 4 145 39" stroke="#bae1ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <g transform="rotate(-16 49 110)">
+      <rect x="19" y="79" width="54" height="74" rx="26" fill="url(#band)"/>
+      <rect x="36" y="77" width="43" height="78" rx="20" fill="url(#pad)"/>
+      <ellipse cx="65" cy="116" rx="10" ry="25" fill="#041646"/>
+      <path d="M22 72v34q0 9 8 12" stroke="#62a9ff" stroke-width="7" fill="none" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(22 143 114)">
+      <rect x="102" y="80" width="52" height="79" rx="24" fill="url(#pad)"/>
+      <rect x="123" y="79" width="51" height="81" rx="24" fill="url(#band)"/>
+      <rect x="132" y="79" width="46" height="80" rx="23" fill="url(#cup)" stroke="#649fff" stroke-width="2"/>
+      <path d="M160 58v48" stroke="#1147bb" stroke-width="11" stroke-linecap="round"/>
+      <path d="M162 57v48" stroke="url(#band)" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="162" cy="106" r="4" fill="#9cdcff"/>
+      <path d="M147 131v5m4-8v11m4-15v17m4-12v9m4-7v4" stroke="#a4d7ff" fill="none" stroke-linecap="round" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

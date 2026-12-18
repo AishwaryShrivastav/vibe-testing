@@ -73,6 +73,20 @@ describe('change detection: changed files → pages', () => {
     expect(impact.pages.size).toBe(1)
   })
 
+  it('matches changed pages through a symlink and preserves Unicode file names', async () => {
+    const { root, routes, base } = await repoFixture()
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vibe-link-'))
+    dirs.push(dir)
+    const alias = path.join(dir, 'alias')
+    await fs.symlink(root, alias, 'junction')
+    await touch(root, 'src/pages/POSPage.jsx')
+    await touch(root, 'é.txt')
+    const changes = await changedFilesSince(alias, base)
+    expect(changes.files.map(f => path.relative(alias, f)).sort()).toEqual(['src/pages/POSPage.jsx', 'é.txt'])
+    const aliased = routes.map(r => ({ ...r, file_path: r.file_path!.replace(root, alias) }))
+    expect((await impactOfChanges(aliased, changes.files, alias)).pages.get('/pos')?.depth).toBe('thorough')
+  })
+
   it('a component makes the pages that import it thorough', async () => {
     const { root, routes, base } = await repoFixture()
     await touch(root, 'src/components/PriceTag.jsx')

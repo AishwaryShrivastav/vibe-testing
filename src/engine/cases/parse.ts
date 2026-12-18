@@ -170,6 +170,11 @@ export function parseCaseMarkdown(markdown: string, file: string, idPattern: Reg
       if (/\bautomatable(?: by vibe-testing)?\s*:\s*no\b/i.test(line) || /\bmanual only\b/i.test(line)) current.manual = true
     }
   }
+  if (inFence) {
+    const message = `unclosed ${inFence.lang || 'code'} fence`
+    if (current && VIBE_LANGS.has(inFence.lang)) current.parse_error ??= `line ${inFence.start}: ${message}`
+    else result.errors.push(`${file}:${inFence.start}: ${message}`)
+  }
   finish()
 
   for (const tc of result.cases) {
@@ -203,21 +208,25 @@ export function mergeCaseFiles(files: CaseFile[]): CaseFile[] {
   const seen = new Map<string, { tc: TestCase; file: CaseFile }>()
   const out: CaseFile[] = []
   for (const file of files) {
+    // Check the original cases, since a valid overlay may contribute only steps.
+    if (!file.cases.length && !file.errors.length) {
+      out.push({ ...file, errors: [`${file.file}: no test cases found`] })
+      continue
+    }
     const kept: TestCase[] = []
     for (const tc of file.cases) {
       const first = seen.get(tc.id)
       if (!first) { seen.set(tc.id, { tc, file }); kept.push(tc); continue }
       const target = first.tc
+      if (tc.parse_error) target.parse_error ??= `${tc.file}: ${tc.parse_error}`
       if (tc.steps.length) {
         target.steps = [...target.steps, ...tc.steps]
         target.options = { ...first.file.defaults, ...file.defaults, ...target.options, ...tc.options }
         // A relative @base belongs to the file that said it.
         const base = tc.options.base ?? file.defaults.base
         if (base && !/^[a-z][a-z0-9+.-]*:\/\//i.test(base)) target.options.base = pathToFileURL(path.resolve(path.dirname(file.file), base)).href
-        target.parse_error ??= tc.parse_error
         target.manual = target.manual && tc.manual
       } else {
-        if (tc.parse_error) target.parse_error ??= tc.parse_error
         // An overlay that only says @skip (or @tag) for a case still applies to it.
         if (tc.options.skip !== undefined) target.options = { ...target.options, skip: tc.options.skip }
         if (tc.options.tags) target.options = { ...target.options, tags: [...new Set([...(target.options.tags ?? []), ...tc.options.tags])] }
@@ -235,12 +244,18 @@ function parseCaseJson(text: string, file: string): CaseFile {
   const data = JSON.parse(text) as unknown
   const list = (Array.isArray(data) ? data : (data as { cases?: unknown[] }).cases ?? []) as Array<Record<string, unknown>>
   const cases: TestCase[] = list.map((c, i) => {
-    const parsed = parseSteps(JSON.stringify({ ...c, steps: c.steps ?? [] }))
-    return {
+    const tc: TestCase = {
       id: String(c.id ?? `case-${i + 1}`), title: String(c.title ?? c.name ?? c.id ?? `case ${i + 1}`),
       priority: typeof c.priority === 'string' ? c.priority : undefined, file, line: 0,
       hint: typeof c.hint === 'string' ? c.hint : undefined,
-      steps: parsed.steps, options: parsed.options, tags: Array.isArray(c.tags) ? c.tags.map(String) : [], manual: c.manual === true,
+      steps: [], options: {}, tags: Array.isArray(c.tags) ? c.tags.map(String) : [], manual: c.manual === true,
+    }
+    try {
+      return { ...tc, ...parseSteps(JSON.stringify({ ...c, steps: c.steps ?? [] })) }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      tc.parse_error = `JSON case ${i + 1}: ${message.replace(/^line 1: /, '')}`
+      return tc
     }
   })
   return { file, defaults: {}, cases, errors: [] }

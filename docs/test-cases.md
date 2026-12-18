@@ -102,7 +102,7 @@ Written to `.vibe/cases/` (or `--out`):
 - `--junit <file>`: JUnit XML, one testcase per case and variant, for CI test reporters.
 - `--ledger <file> --ledger-task <id>`: appends one JSON line per case: `{"ts","task","stage","kind":"vibe-run","ref":"TC-..","result":"pass|fail|warn","summary","path","sha","by"}`. Cases that did not run are `warn`, never `pass`. `--ledger-stage` (default `E4_vibe_test`), `--ledger-by` (default `agent:vibe-testing`), `--sha` (default: git HEAD of `--codebase`), `--ledger-path` (default: `report.html` relative to the ledger file's git repository).
 
-Exit code 1 when a case fails or cannot run; with `--strict` also when a selected case needs steps. The report does not open by itself with `--no-open`, or when `CI` or `VIBE_NO_OPEN` is set.
+A failure or error returns exit code 1. The MCP tool returns `isError: true` in the same conditions. The report does not open by itself with `--no-open`, or when `CI` or `VIBE_NO_OPEN` is set.
 
 Failing cases are retried `retries` times (config, default 1; `--retries 0` to turn off). A pass on a retry is marked "passed on retry" in the report and JSON.
 
@@ -118,3 +118,22 @@ Failing cases are retried `retries` times (config, default 1; `--retries 0` to t
 ```
 
 Point `--url` at a deployed preview the same way; the base URL can be any http(s) address.
+
+
+## Short feedback and complete checks
+
+```sh
+npx -y vibe-testing@0.7.0 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open --out evidence/run-1 --junit evidence/run-1/junit.xml
+```
+
+| CLI option | MCP input for `run_test_cases` | Effect |
+| --- | --- | --- |
+| `--compact` | `compact: true` | Send a JSON summary with case and variant counts, warnings, exceptions and artifact paths. The full report and files keep all results. |
+| `--strict` | `strict: true` | Fail empty selections, unmatched ID filters, file warnings, skips and cases needing steps. A case cannot omit a viewport or motion setting you explicitly requested. |
+| `--require-outcome` | `require_outcome: true` | Fail variants that only checked basic page behavior. Include a strong check after the last action, such as `see h1 "Order confirmed"`, an exact URL, or a response check. |
+
+These options work independently. A plain visibility check or a heading checked before an unverified click cannot prove the click worked. Choose an assertion that reflects the intended result. A layout check alone cannot prove that a payment was recorded.
+
+Read `attention` first. It includes skipped, incomplete, failed and errored cases, passes on retry and passes without verified outcomes. Diagnostic excerpts are limited to 300 characters each. Open `results_path` for full reasons, steps and screenshot references. A setup error may return only `error`. Always check the process exit code or MCP error flag.
+
+Use `--only TC-01` while debugging. Rerun the full file for sign-off, compare expected IDs to the saved results and give each run a fresh directory. The same ID in two files creates a steps overlay. Use distinct IDs for independent checks. Run both motion modes and assert the expected motion behavior directly when relevant.

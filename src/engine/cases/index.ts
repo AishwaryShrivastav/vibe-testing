@@ -61,8 +61,14 @@ export async function runCaseFiles(input: RunCaseFilesInput): Promise<RunCaseFil
   const config = VibeConfigSchema.parse({ ...input.config, url: input.baseUrl ?? input.config.url ?? 'http://localhost' })
   const configUrl = input.config.url ?? input.baseUrl
   const run = await runCases(files, { ...config, url: configUrl ?? '' }, { ...input, outDir, projectRoot: input.projectRoot })
+  const warnings = files.flatMap(f => f.errors)
+  if (!run.summary.total) warnings.push('No cases selected. Check case headings and filters.')
+  for (const id of new Set(input.only)) {
+    if (!run.cases.some(c => id.endsWith('*') ? c.id.startsWith(id.slice(0, -1)) : c.id === id))
+      warnings.push(`No selected case matched ${id}`)
+  }
   const sha = input.sha ?? await gitSha(input.projectRoot)
-  const meta = { tool_version: input.toolVersion, base_url: input.baseUrl ?? input.config.url, sha, files: files.map(f => f.file) }
+  const meta = { warnings, tool_version: input.toolVersion, base_url: input.baseUrl ?? input.config.url, sha, files: files.map(f => f.file) }
 
   const reportPath = path.join(outDir, 'report.html')
   const jsonPath = input.json ? path.resolve(input.json) : path.join(outDir, 'results.json')
@@ -86,5 +92,5 @@ export async function runCaseFiles(input: RunCaseFilesInput): Promise<RunCaseFil
       sha, path: input.ledger.path ?? path.relative(await gitRoot(path.dirname(ledgerPath)) ?? process.cwd(), reportPath).split(path.sep).join('/'),
     }), 'utf8')
   }
-  return { run, report_path: reportPath, json_path: jsonPath, junit_path: junitPath, ledger_path: ledgerPath, sha, warnings: files.flatMap(f => f.errors) }
+  return { run, report_path: reportPath, json_path: jsonPath, junit_path: junitPath, ledger_path: ledgerPath, sha, warnings }
 }

@@ -10,7 +10,7 @@
 
 **Code-aware browser testing for AI coding agents.**
 
-[Product site](https://testing.tfgstudio.com/) · [npm](https://www.npmjs.com/package/vibe-testing) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.AishwaryShrivastav%2Fvibe-testing) · [Smithery](https://smithery.ai/servers/aish/vibe-testing) · [Privacy](PRIVACY.md) · [Launch status](https://github.com/AishwaryShrivastav/vibe-testing/blob/main/docs/distribution/launch-status.md)
+[Product site](https://testing.tfgstudio.com/) · [npm](https://www.npmjs.com/package/vibe-testing) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.AishwaryShrivastav%2Fvibe-testing) · [Desktop bundle](https://github.com/AishwaryShrivastav/vibe-testing/releases/latest) · [Privacy](PRIVACY.md) · [Launch status](https://github.com/AishwaryShrivastav/vibe-testing/blob/main/docs/distribution/launch-status.md)
 
 Listed in [Awesome MCP Servers](https://github.com/punkpeye/awesome-mcp-servers/pull/14575). The download badge shows npm's cumulative package downloads; `npx` package fetches contribute to that total.
 
@@ -23,7 +23,16 @@ cd /path/to/your/project
 npx vibe-testing@latest init
 ```
 
-Then open your editor and say:
+For a repeatable check, [write a Markdown case](docs/test-cases.md) in `checks.md` and start your app locally. Run all four browser settings with one JSON summary.
+
+```bash
+npx -y vibe-testing@0.7.0 install-browser
+npx -y vibe-testing@0.7.0 cases checks.md --url http://localhost:3000 --viewports 1440x900,390x844 --motion full,reduce --compact --strict --require-outcome --no-open
+```
+
+Use `compact`, `strict` and `require_outcome` in the MCP tool `run_test_cases` for the same behavior. Inspect `attention` first. The report, step logs and screenshots remain on disk. Give each run a separate output directory with `--out` to retain previous evidence.
+
+For exploratory testing, open your editor and say:
 
 > "Scan this codebase and test it against http://localhost:3000"
 
@@ -107,7 +116,7 @@ AI calls: scan_codebase -> get_context("checkout") -> login -> explore_page -> e
 HTML report opens in browser with screenshots of every step
 ```
 
-No test cases to write. The AI reads your source code to understand real field names and routes, opens a browser, tests everything, and shows you what's broken.
+Start with generated scenarios for the routes the scanner recognizes. Add explicit checks for the outcomes that matter to your users.
 
 `init` also:
 
@@ -146,7 +155,7 @@ npm ci
 npm run build:mcpb
 ```
 
-The artifact is written to `artifacts/vibe-testing-<version>.mcpb`. See the [MCPB distribution guide](docs/distribution/mcpb.md) for the bundle contents, validation steps, Smithery handoff, and the one-time Playwright Chromium prerequisite.
+The artifact is written to `artifacts/vibe-testing-<version>.mcpb`. See the [MCPB distribution guide](docs/distribution/mcpb.md) for the bundle contents, validation steps, GitHub downloads, and the one-time Playwright Chromium prerequisite.
 
 ### Option 1: automatic (recommended)
 

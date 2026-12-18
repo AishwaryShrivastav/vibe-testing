@@ -7,7 +7,11 @@ description: Test an AI-built web app like a senior QA engineer before release. 
 
 Use the vibe-testing MCP tools to turn a broad request such as "test my app" into a release decision backed by browser evidence.
 
-## Workflow
+## Existing Markdown or JSON cases
+
+Use `run_test_cases` for the requested files. For release checks, set `compact`, `strict` and `require_outcome` to true. Set the required viewports and motion settings, and use a fresh output directory. Read exceptions first. Open the matching case in `results_path` for details. Check every intended ID and setting. Rerun the complete selection after a focused fix. This tool already writes its report. Keep discovery separate for uncovered paths.
+
+## Exploratory workflow
 
 1. Ask for the app URL only when it cannot be inferred from the project. Read `VIBE.md` for credentials and testing constraints.
 2. Call `scan_codebase` before browsing. Use its real routes, forms, and generated scenarios instead of inventing coverage.

@@ -20,44 +20,66 @@ document.querySelectorAll('[data-event]').forEach(element => {
 })
 
 document.querySelectorAll('[data-copy-command]').forEach(button => {
+  const code = button.closest('[data-command-block]').querySelector('code')
+  button.setAttribute('aria-live', 'polite')
+  button.innerHTML = '<svg aria-hidden="true"><use href="#copy"/></svg><span>Copy</span>'
+  const label = button.querySelector('span')
+  let timeout
   button.addEventListener('click', async () => {
-    const block = button.closest('[data-command-block]')
-    const command = block?.querySelector('code')?.textContent?.trim()
-    if (!command) return
-
-    const label = button.querySelector('[data-copy-label]')
     try {
-      await navigator.clipboard.writeText(command)
-      if (label) label.textContent = 'Copied'
-      track(button.dataset.event || 'copy_command', { command })
-      window.setTimeout(() => { if (label) label.textContent = 'Copy' }, 1800)
+      await navigator.clipboard.writeText(code.textContent.trim())
+      label.textContent = 'Copied'
     } catch {
-      if (label) label.textContent = 'Select text'
+      const selection = window.getSelection()
+      selection.selectAllChildren(code)
+      label.textContent = 'Selected'
     }
+    clearTimeout(timeout)
+    timeout = setTimeout(() => { label.textContent = 'Copy' }, 1800)
   })
 })
 
-const runButtons = document.querySelectorAll('[data-run]')
-const verdict = document.querySelector('[data-verdict]')
-const regressionRow = document.querySelector('[data-regression-row]')
-const regressionCopy = document.querySelector('[data-regression-copy]')
-
-runButtons.forEach(button => {
+const modes = document.querySelectorAll('[data-mode]')
+modes.forEach(button => {
   button.addEventListener('click', () => {
-    runButtons.forEach(candidate => {
-      const active = candidate === button
-      candidate.classList.toggle('active', active)
-      candidate.setAttribute('aria-pressed', String(active))
+    modes.forEach(candidate => {
+      candidate.setAttribute('aria-pressed', String(candidate === button))
+      document.getElementById(candidate.dataset.mode).hidden = candidate !== button
     })
+    track('install_method', { method: button.dataset.mode })
+  })
+})
 
-    const current = button.dataset.run === 'current'
-    verdict?.classList.toggle('ready', !current)
-    const verdictText = verdict?.querySelector('strong')
-    const verdictStamp = verdict?.querySelector('.verdict-stamp')
-    if (verdictText) verdictText.textContent = current ? 'BLOCKED' : 'READY'
-    if (verdictStamp) verdictStamp.textContent = current ? '1 regression' : '8 checks passed'
-    regressionRow?.classList.toggle('hidden', !current)
-    if (regressionCopy) regressionCopy.textContent = 'payment request returned 500'
+const demo = document.querySelector('.demo')
+const runs = demo.querySelectorAll('[data-run]')
+const outcome = demo.querySelector('#outcome')
+const replay = demo.querySelector('[data-replay]')
+let timer
+
+function showResult(previous) {
+  clearTimeout(timer)
+  demo.classList.remove('playing')
+  demo.classList.toggle('passed', previous)
+  outcome.textContent = previous ? 'Order confirmed' : 'Payment failed'
+  demo.querySelector('#status').textContent = previous ? '200' : '500'
+  demo.querySelector('#mark').textContent = previous ? '✓' : '×'
+  replay.removeAttribute('aria-disabled')
+}
+
+runs.forEach(button => {
+  button.addEventListener('click', () => {
+    runs.forEach(candidate => candidate.setAttribute('aria-pressed', String(candidate === button)))
+    showResult(button.dataset.run === 'previous')
     track('report_run_switch', { run: button.dataset.run })
   })
+})
+
+replay.addEventListener('click', () => {
+  if (demo.classList.contains('playing')) return
+  const previous = demo.classList.contains('passed')
+  demo.classList.add('playing')
+  replay.setAttribute('aria-disabled', 'true')
+  outcome.textContent = 'Checking order…'
+  timer = setTimeout(() => showResult(previous), matchMedia('(prefers-reduced-motion: reduce)').matches ? 350 : 1700)
+  track('example_replay')
 })

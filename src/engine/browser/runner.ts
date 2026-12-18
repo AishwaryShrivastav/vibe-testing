@@ -441,7 +441,10 @@ export async function runScenarioWithRetry(
   while (attempts <= (config.retries ?? 0)) {
     attempts++
     logger.dim(`  Retrying (attempt ${attempts}): ${scenario.name}`)
-    const again = await runOneScenario(scenario, context, config, screenshotsDir, projectRoot)
+    // Preserve the first failure's screenshots if all attempts fail.
+    const attemptDir = path.join(screenshotsDir, `attempt-${attempts}`)
+    await ensureDir(attemptDir)
+    const again = await runOneScenario(scenario, context, config, attemptDir, projectRoot)
     if (again.status === 'pass') {
       return { ...again, retry: { attempts, passed_on_retry: true, first_failure: firstFailure } }
     }

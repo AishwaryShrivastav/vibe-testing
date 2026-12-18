@@ -3,7 +3,8 @@ import { Command } from 'commander'
 import { VibeTester } from './engine/index.js'
 import { fileExists } from './utils/file.js'
 import { loadRunConfig } from './utils/run-config.js'
-import { logger } from './utils/logger.js'
+import { logger, withLogOutput } from './utils/logger.js'
+import { caseRunFailed, compactCases } from './engine/cases/summary.js'
 import {
   chromiumInstallCommand,
   installChromium,
@@ -581,39 +582,30 @@ program
   .option('--ledger-by <who>', 'who ran it, for ledger lines', 'agent:vibe-testing')
   .option('--ledger-path <path>', 'report path or URL to put in ledger lines (default: report.html relative to the ledger file\'s git repository)')
   .option('--sha <sha>', 'commit the run is for (default: git HEAD of --codebase)')
-  .option('--strict', 'exit 1 when a selected case has no steps or could not run (default: only failures exit 1)')
+  .option('--compact', 'print one JSON summary with exceptions and paths to the full evidence')
+  .option('--require-outcome', 'fail a passing variant that did not verify an outcome')
+  .option('--strict', 'also fail omitted requested settings, skips, missing steps, empty selections, unmatched IDs and file warnings')
   .option('--headed', 'show the browser')
   .option('--no-open', 'do not open the report')
   .action(async (files: string[], opts: {
     url?: string; config?: string; codebase?: string; only?: string[]; priority?: string; viewports?: string; motion?: string
     include?: string[]; storageState?: string; retries?: string; out?: string; json?: string; junit?: string
-    ledger?: string; ledgerTask?: string; ledgerStage: string; ledgerBy: string; ledgerPath?: string; sha?: string; strict?: boolean; headed?: boolean; open: boolean
+    ledger?: string; ledgerTask?: string; ledgerStage: string; ledgerBy: string; ledgerPath?: string; sha?: string; strict?: boolean; compact?: boolean; requireOutcome?: boolean; headed?: boolean; open: boolean
   }) => {
-    if (!await requireChromium()) { process.exitCode = 1; return }
+    if (!await isChromiumInstalled()) throw new Error(`Chromium is missing. Install it with ${chromiumInstallCommand}`)
     const { parseViewport, parseMotion } = await import('./engine/cases/dsl.js')
     const { runCaseFiles } = await import('./engine/cases/index.js')
     const { openReport } = await import('./utils/open-report.js')
-    if (opts.ledger && !opts.ledgerTask) {
-      logger.error('--ledger needs --ledger-task <task id>')
-      process.exitCode = 1
-      return
-    }
+    if (opts.ledger && !opts.ledgerTask) throw new Error('--ledger needs --ledger-task <task id>')
     const projectRoot = path.resolve(opts.codebase ?? process.cwd())
     const fileConfig = await loadRunConfig({ projectRoot, configPath: opts.config, codebasePath: projectRoot, headed: !!opts.headed })
     const auth = opts.storageState ? { ...fileConfig.auth, storage_state: path.resolve(opts.storageState) } : fileConfig.auth
     const retries = opts.retries !== undefined ? Math.max(0, Math.min(2, Number(opts.retries) || 0)) : fileConfig.retries
-    let viewports: Array<[number, number]> | undefined
-    let motion: Array<'full' | 'reduce'> | undefined
-    try {
-      viewports = opts.viewports?.split(',').map(v => parseViewport(v.trim()))
-      motion = opts.motion?.split(',').map(m => parseMotion(m.trim()))
-    } catch (err) {
-      logger.error(err instanceof Error ? err.message : String(err))
-      process.exitCode = 1
-      return
-    }
+    const viewports = opts.viewports?.split(',').map(v => parseViewport(v.trim()))
+    const motion = opts.motion?.split(',').map(m => parseMotion(m.trim()))
 
-    const out = await runCaseFiles({
+    const run = () => runCaseFiles({
+      strict: opts.strict, requireOutcome: opts.requireOutcome,
       files, projectRoot, toolVersion: PKG_VERSION,
       config: { ...fileConfig, auth: auth as never, ...(retries !== undefined ? { retries } : {}) },
       baseUrl: opts.url, only: opts.only, priorities: opts.priority?.split(',').map(p => p.trim()).filter(Boolean),
@@ -622,6 +614,13 @@ program
       ledger: opts.ledger ? { file: opts.ledger, task: opts.ledgerTask!, stage: opts.ledgerStage, by: opts.ledgerBy, path: opts.ledgerPath } : undefined,
     })
 
+    const out = await (opts.compact ? withLogOutput('quiet', run) : run())
+    if (caseRunFailed(out, opts.strict)) process.exitCode = 1
+    if (opts.compact) {
+      console.log(JSON.stringify(compactCases(out)))
+      if (opts.open) openReport(out.report_path)
+      return
+    }
     const s = out.run.summary
     logger.section('Cases complete')
     logger.info(`${s.total} case(s): ${s.pass} passed, ${s.fail} failed, ${s.error} errors, ${s.needs_steps} need steps, ${s.skip} skipped`)
@@ -631,7 +630,7 @@ program
     if (out.junit_path) logger.dim(`JUnit: ${out.junit_path}`)
     if (out.ledger_path) logger.dim(`Ledger: ${out.ledger_path}`)
     if (opts.open) openReport(out.report_path)
-    if (s.fail > 0 || s.error > 0 || (opts.strict && s.needs_steps > 0)) process.exitCode = 1
+    for (const warning of out.warnings) logger.warn(warning)
   })
 
 program
@@ -850,7 +849,9 @@ program
   })
 
 function handleCliFailure(error: unknown): void {
-  logger.error(error instanceof Error ? error.message : String(error))
+  const message = error instanceof Error ? error.message : String(error)
+  if (program.commands.find(c => c.name() === 'cases')?.opts().compact) console.log(JSON.stringify({ error: message }))
+  else logger.error(message)
   process.exitCode = 1
 }
 
