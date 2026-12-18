@@ -259,6 +259,11 @@ claude plugin install vibe-testing@vibe-testing</code><button data-copy-command 
           <p>Yes. The default can create records. Set <code>explore.writes</code> to <code>"none"</code> in <code>vibe.config.json</code> to limit submissions during exploration. Explicit test steps can still make changes.</p>
         </details>
         <details>
+          <summary>What can exploration catch?</summary>
+          <p>Vibe Testing can discover routes in plain JavaScript, React JSX and Express. It can flag totals that disagree with line items, dates that fail to render and saved values that never appear. A report shows the affected page and the observed result.</p>
+          <a href="https://github.com/AishwaryShrivastav/vibe-testing/pull/13">See Nishit’s functional checks →</a>
+        </details>
+        <details>
           <summary>What does a passing check prove?</summary>
           <p>Exploration uses signals such as URL changes and API errors. A page can load while a calculation is wrong. Add explicit checks for business rules. Cases with only prose need steps before they can pass.</p>
           <a href="https://github.com/AishwaryShrivastav/vibe-testing/blob/main/docs/test-cases.md">Test case syntax and options →</a>
